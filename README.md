@@ -11,6 +11,11 @@
 
 </div>
 
+> **In English.** A 2D commuter-train simulator in Rust (macroquad) based on a real Moscow suburban line:
+> traction and braking physics, an autopilot that drives every route on schedule (covered by tests),
+> and animated onboard passenger-information screens. Built together with Claude Code.
+
+
 ## ✨ Коротко
 - Поезд «Иволга» на 7 вагонов нарисован векторно, без чужих спрайтов: двери, токоприёмники, параллакс, смена дня и ночи.
 - Физика тяги и торможения, автоведение по всем маршрутам в обе стороны (проверяется тестами).
