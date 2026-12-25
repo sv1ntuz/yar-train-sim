@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Информатор ЭП2ДМ</title>
+<style>
+  :root { --bg:#0e1216; --panel:#171d23; --line:#2a333c; --text:#e6ebef; --dim:#8b97a2; --acc:#2fb34a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 Inter, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 700; } h1 span { color: var(--dim); font-weight: 500; }
+  .cap { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px; }
+  .bezel { background: #050607; border-radius: 10px; padding: 10px; box-shadow: inset 0 0 0 2px #23292f, 0 8px 30px #0008; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .led { max-width: 760px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input { font: inherit; color: var(--text); background: #222a32; border: 1px solid #333e49; border-radius: 6px; padding: 6px 10px; }
+  button { cursor: pointer; } button:hover { background: #2b3540; }
+  button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  button.warn { background: #8c2a1c; border-color: #b3361f; }
+  input[type=range] { padding: 0; width: 240px; accent-color: var(--acc); }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .stat div { background: #11161b; border-radius: 6px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--dim); }
+  #log { max-height: 160px; overflow: auto; font-size: 13px; color: var(--dim); background:#11161b; border-radius:6px; padding:8px 10px; }
+  #log p { margin: 2px 0; } #log time { color: #5f6b76; margin-right: 8px; }
+  kbd { background:#222a32; border:1px solid #39444f; border-radius:4px; padding:0 5px; font-size:12px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 900px) { .doors, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Информатор ЭП2ДМ <span>· Ярославское направление · прототип</span></h1>
+
+  <section>
+    <p class="cap">Лобовой маршрутный указатель</p>
+    <div class="bezel led"><canvas id="led"></canvas></div>
+  </section>
+
+  <section>
+    <p class="cap">Салонный экран</p>
+    <div class="bezel"><canvas id="wide"></canvas></div>
+  </section>
+
+  <section class="doors">
+    <div><p class="cap">Над дверью — левая сторона</p><div class="bezel"><canvas id="doorL"></canvas></div></div>
+    <div><p class="cap">Над дверью — правая сторона</p><div class="bezel"><canvas id="doorR"></canvas></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="stat">
+      <div><small>Скорость</small><b id="sSpeed">0</b></div>
+      <div><small>Путь</small><b id="sKm">0</b></div>
+      <div><small>Фаза</small><b id="sPhase">—</b></div>
+      <div><small>Станция</small><b id="sSt">—</b></div>
+      <div><small>До станции</small><b id="sDist">—</b></div>
+      <div><small>Тяга/тормоз</small><b id="sTh">0</b></div>
+    </div>
+
+    <div class="row">
+      <select id="route"></select>
+      <label><input type="checkbox" id="reverse"> в Москву</label>
+      <input id="trainNo" size="5" title="Номер поезда">
+      <button id="restart">Сначала</button>
+      <span style="flex:1"></span>
+      <button id="pause">Пауза</button>
+      <span>Время:</span>
+      <span id="scales"></span>
+      <button id="sound">🔇 Звук</button>
+    </div>
+
+    <div class="grid2">
+      <div class="row">
+        <button id="modeAuto" class="on">Автоведение</button>
+        <button id="modeManual">Ручное</button>
+        <label><input type="checkbox" id="loop" checked> оборот на конечной</label>
+      </div>
+      <div class="row">
+        <span>Контроллер</span>
+        <input type="range" id="throttle" min="-100" max="100" step="5" value="0">
+        <button id="emerg" class="warn">ЭТ</button>
+      </div>
+      <div class="row">
+        <button id="openL">◀ Открыть левые</button>
+        <button id="close">Закрыть</button>
+        <button id="openR">Открыть правые ▶</button>
+        <button id="flipSide" title="Поменять сторону платформы у текущей станции (данные-заглушки)">⇄ сторона платформы</button>
+      </div>
+      <div class="row">
+        <input id="msg" placeholder="Сообщение на экраны…" style="flex:1">
+        <button id="sendMsg">Показать</button>
+        <button id="clearMsg">Убрать</button>
+      </div>
+    </div>
+    <div class="row" style="color:var(--dim);font-size:12px">
+      Клавиши (ручное): <kbd>W</kbd>/<kbd>S</kbd> контроллер, <kbd>X</kbd> экстренное, <kbd>Q</kbd>/<kbd>E</kbd> двери Л/П, <kbd>C</kbd> закрыть,
+      <kbd>Space</kbd> пауза, <kbd>M</kbd> режим.
+    </div>
+    <div id="log"></div>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

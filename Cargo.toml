@@ -1,0 +1,19 @@
+[package]
+name = "yar-train-sim"
+version = "0.1.0"
+edition = "2021"
+description = "Симулятор поездов Ярославского направления (2D). Модуль 1: информатор ЭП2ДМ"
+
+[dependencies]
+# без default-features: отключаем встроенный звук (нужен libasound-devel), звук идёт через pw-play/spd-say
+macroquad = { version = "0.4", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+fontdue = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
